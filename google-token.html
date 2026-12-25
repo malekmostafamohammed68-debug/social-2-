@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Google ID Token Generator</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body { font-family: sans-serif; padding: 30px; max-width: 800px; margin: auto; }
+    button { margin-top: 12px; padding: 8px 14px; cursor: pointer; }
+    textarea { width: 100%; height: 140px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h2>تسجيل الدخول بحساب جوجل لاستخراج ID Token</h2>
+
+  <div id="googleBtn"></div>
+
+  <div>
+    <button type="button" onclick="copyToken()">نسخ ID Token</button>
+    <textarea id="tokenOutput" readonly placeholder="هيظهر الـ idToken هنا بعد تسجيل الدخول..."></textarea>
+  </div>
+
+  <script>
+    const WEB_CLIENT_IDS = "843634052415-viggarhcafk9h4h68o70kttrd1uuvfur.apps.googleusercontent.com";
+
+    function handleCredentialResponse(response) {
+      const idToken = response.credential;
+      document.getElementById("tokenOutput").value = idToken;
+      console.log("GOOGLE_ID_TOKEN:", idToken);
+    }
+
+    window.onload = function () {
+      google.accounts.id.initialize({
+        client_id: WEB_CLIENT_IDS,
+        callback: handleCredentialResponse,
+        auto_select: false,
+      });
+
+      google.accounts.id.renderButton(
+        document.getElementById("googleBtn"),
+        { theme: "outline", size: "large", type: "standard" }
+      );
+    };
+
+    function copyToken() {
+      const box = document.getElementById("tokenOutput");
+      if (!box.value) return;
+      box.select();
+      navigator.clipboard.writeText(box.value);
+      alert("تم نسخ ID Token");
+    }
+  </script>
+</body>
+</html>
